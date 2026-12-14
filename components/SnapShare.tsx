@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import qrcode from "qrcode-generator";
 import { useWedding } from "./WeddingProvider";
 import { QR } from "./Venues";
+import { Butterflies } from "./Butterflies";
 import Monogram from "./Monogram";
 import { IconCopy, IconCheck } from "./Icons";
 import { useToast, copyText } from "./useToast";
@@ -14,7 +15,7 @@ type Progress = { at: number; total: number };
 type Result = { sent: number; failed: number; error?: string };
 const MAX_FILES = 10; // per selection
 
-/** Draw the QR into a PNG (white margin, navy modules) so guests can save it to their phone. */
+/** Draw the QR into a PNG (white margin, deep sage modules) so guests can save it to their phone. */
 function qrPng(value: string, scale = 16) {
   const qr = qrcode(0, "M");
   qr.addData(value);
@@ -24,7 +25,7 @@ function qrPng(value: string, scale = 16) {
   c.width = c.height = size;
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = "#915840";
+  ctx.fillStyle = "#4a5543";
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) ctx.fillRect((k + pad) * scale, (r + pad) * scale, scale, scale);
   return c.toDataURL("image/png");
 }
@@ -144,25 +145,10 @@ export default function SnapShare() {
   const num = (p: string) => (parts.length > 1 ? ["I", "II", "III"][parts.indexOf(p)] : "");
   if (!parts.length) return null;
 
-  const prints = [0, 1, 2, 3, 4, 5].map((i) => wedding.photos.collage?.[i] ?? `/images/c${i + 1}.webp`);
-  const caps = ["say cheese", "", "us, always", "", "♡", ""];
-
   return (
-    <section id="snap-share" className="snap">
-      {/* the opening scene's mood: burgundy glow, scattered prints, linen grain and a slow light leak */}
-      <div className="snap-bg" aria-hidden>
-        {prints.map((src, i) => (
-          <figure key={i} className={`snap-print sp${i + 1} ${caps[i] ? "pola" : ""}`}>
-            <img src={src} alt="" loading="lazy" decoding="async" />
-            {caps[i] && <figcaption>{caps[i]}</figcaption>}
-          </figure>
-        ))}
-        <div className="snap-shade" />
-        <div className="intro-linen" />
-        <div className="intro-leak" />
-      </div>
-
-      <div className="snap-inner">
+    <section id="snap-share" className="section snap bg-sage">
+      <Butterflies seed={6} spots={[[9, 24], [90, 64]]} />
+      <div className="snap-inner sage-card">
         <header className="snap-head reveal">
           {snap?.eyebrow !== "" && <p className="snap-eyebrow">{snap?.eyebrow ?? "Snap & Share"}</p>}
           <h2 className="snap-title">{snap?.title || "Capture the Moments"}</h2>

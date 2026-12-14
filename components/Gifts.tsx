@@ -2,9 +2,8 @@
 import { useState } from "react";
 import { useWedding } from "./WeddingProvider";
 import Monogram from "./Monogram";
-import { IconCopy, IconCheck } from "./Icons";
+import { IconCopy, IconCheck, Divider } from "./Icons";
 import { useToast, copyText } from "./useToast";
-import SectionDeco from "./SectionDeco";
 
 export default function Gifts() {
   const wedding = useWedding();
@@ -22,13 +21,12 @@ export default function Gifts() {
   };
 
   return (
-    <section id="gifts" className="section sec-cream grain center gifts has-deco">
-      <SectionDeco spots={["tl", "br"]} />
+    <section id="gifts" className="section sec-paper center gifts">
       <div className="container">
-        <header className="reveal">
-          <p className="gifts-script">With Gratitude</p>
-          <h2 className="title">Gift Suggestion</h2>
-          <div className="rule" />
+        <header className="sec-head reveal">
+          <p className="label">With Gratitude</p>
+          <h2 className="title">Gift <em>Suggestion</em></h2>
+          <Divider />
         </header>
         <p className="gifts-intro reveal d1">{intro}</p>
 
@@ -48,10 +46,6 @@ export default function Gifts() {
             const soon = !/\d/.test(a.accountNumber);
             return (
               <article key={a.bank + k} className={`gift-card ${k === active ? "is-active" : ""}`} aria-label={`${a.bank} details`}>
-                <span className="gift-frame" aria-hidden />
-                <span className="gift-watermark" aria-hidden><Monogram /></span>
-                <span className="gift-corner gift-corner-tl" aria-hidden><Monogram /></span>
-                <span className="gift-corner gift-corner-br" aria-hidden><Monogram /></span>
                 <p className="gift-bank"><span>{a.bank}</span></p>
 
                 <div className="gift-qr">
@@ -95,7 +89,7 @@ export default function Gifts() {
           })}
         </div>
 
-        <p className="gifts-note reveal"><span aria-hidden /> Your presence is the greatest gift of all. <span aria-hidden /></p>
+        <p className="gifts-note reveal">Your presence is the greatest gift of all.</p>
       </div>
       {toast.node}
     </section>

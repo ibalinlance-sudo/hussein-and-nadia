@@ -22,7 +22,8 @@ import ThankYou from "@/components/ThankYou";
 import Gifts from "@/components/Gifts";
 import Footer from "@/components/Footer";
 import RevealObserver from "@/components/RevealObserver";
-import Particles from "@/components/Particles";
+import ScrollFX from "@/components/ScrollFX";
+import MotifParticles from "@/components/MotifParticles";
 import { WeddingProvider } from "@/components/WeddingProvider";
 import { getContent } from "@/lib/content";
 import { findInvite, forClient } from "@/lib/wedding";
@@ -32,7 +33,7 @@ import { momentsForPage } from "@/lib/guestPhotos";
 import { eventJsonLd, shareMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 
-// A personal link (?to=<slug>) gets its own preview: "Tito Orly, Chan & Pia have a special question for you".
+// A personal link (?to=<slug>) gets its own preview: "Tito Orly, Hussein & Nadia have a special question for you".
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ to?: string | string[] }> }): Promise<Metadata> {
   const to = (await searchParams).to;
   return shareMeta(await getContent(), Array.isArray(to) ? to[0] : to);
@@ -82,11 +83,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       <Opening />
       <main>
         <Hero />
+        <span id="main-start" aria-hidden />
         {order.map((k) => <Fragment key={k}>{k === "moments" ? <Moments photos={moments} /> : BLOCKS[k]()}</Fragment>)}
       </main>
       <Footer />
       <RevealObserver />
-      <Particles />
+      <ScrollFX />
+      <MotifParticles />
     </WeddingProvider>
   );
 }

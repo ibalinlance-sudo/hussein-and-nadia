@@ -1,13 +1,17 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { findInvite } from "@/lib/wedding";
 import { weekdayOf } from "@/lib/date";
 import { useHiddenSections, useWedding } from "./WeddingProvider";
 import Monogram from "./Monogram";
-import ButterflyGarden from "./ButterflyGarden";
 import IntroScene, { type Stage } from "./IntroScene";
 import { menuSections } from "@/lib/sections";
+import { Butterfly } from "./Butterflies";
 
+/** Butterflies that rise across the menu sheet as it opens: start (left %), drift and turn, size, delay. */
+const MENU_FLIGHT: CSSProperties[] = [
+  [12, 70, -18, 24, 0.25], [82, -90, 22, 20, 0.45], [30, 120, 14, 18, 0.7], [64, -60, -16, 26, 0.55], [90, -140, 28, 17, 0.9],
+].map(([x, dx, r, s, d]) => ({ left: `${x}%`, "--dx": `${dx}px`, "--r": `${r}deg`, "--s": `${s}px`, animationDelay: `${d}s` }) as CSSProperties);
 
 export default function Opening() {
   const wedding = useWedding();
@@ -25,7 +29,8 @@ export default function Opening() {
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    setGuest(findInvite(wedding, q.get("to"))?.nickname);
+    const inv = findInvite(wedding, q.get("to"));
+    setGuest(inv ? inv.nickname.trim() || inv.name.trim().split(/\s+/)[0] : undefined);
     // the dashboard's "View" buttons (?view=1#section) and the Snap & Share upload QR (?upload=1):
     // skip the envelope and go straight to that section
     if (q.has("view") || q.has("upload")) {
@@ -51,7 +56,8 @@ export default function Opening() {
   }, [stage]);
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > window.innerHeight * 0.85);
+    // the bar turns solid from the first bit of scrolling, so it never floats see-through over the page
+    const onScroll = () => setSolid(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -106,36 +112,30 @@ export default function Opening() {
   const later = (ms: number, next: Stage) => timers.current.push(setTimeout(() => setStage(next), ms));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
+  // "Open Invitation": the song starts (browsers only allow sound after a tap), the seal lifts and the flap folds
+  // back, then the long card is drawn out and waits for the guest (timings match app/styles/envelope.css)
+  const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const open = () => {
     if (stage !== "closed") return;
     window.scrollTo({ top: 0 });
     startMusic();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setStage("rising");
-      later(400, "ready");
-      return;
-    }
-    // seal cracks + flap opens → card is drawn out (it stays in the envelope) → photos fan out + "View Invitation"
+    if (calm()) return setStage("ready");
     setStage("opening");
-    // seal cracks (0–1s) · flap peels open slowly (0.75–2.85s) · card drawn out (2.9–5.5s) · waits for the button
-    later(2900, "rising");
-    later(5500, "ready");
+    later(1000, "rising");
+    later(2700, "ready");
   };
 
-  // "View Invitation": a staged exit into the site (globals.css, "View Invitation" — a staged exit)
-  const view = () => {
+  // "View Invitation" (or a tap on the card): the card's words fade, the envelope sinks away, the blank card
+  // dissolves, and the hero begins its entrance underneath as the backdrop fades
+  const proceed = () => {
     if (stage !== "ready") return;
     setStage("leaving");
-    window.dispatchEvent(new Event("butterflies:scatter")); // any resting on the card take off as it comes forward
-    // the hero starts its entrance while the envelope is still dissolving over it (see Hero.tsx)
-    // photos tossed up · envelope drops · card pops (0–1.4s) → card comes forward and fills the screen (1.3–2.55s)
-    // → holds a beat → dissolves into the hero (2.85–3.75s)
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    timers.current.push(setTimeout(() => window.dispatchEvent(new Event("wedding:reveal")), calm ? 200 : 3350));
-    later(calm ? 900 : 3800, "open");
+    const still = calm();
+    timers.current.push(setTimeout(() => window.dispatchEvent(new Event("wedding:reveal")), still ? 0 : 1250));
+    later(still ? 250 : 1900, "open");
   };
 
-  // The envelope tap starts the song (browsers only allow sound after a tap). If that is blocked,
+  // The cover button starts the song. If that is blocked,
   // the next tap or key press anywhere starts it. It then loops for as long as the page is open.
   const userPaused = useRef(false);
   const startMusic = () => {
@@ -152,11 +152,8 @@ export default function Opening() {
 
   return (
     <>
-      {/* ── Opening scene ── */}
-      {stage !== "open" && <IntroScene stage={stage} guest={guest} onOpen={open} onView={view} />}
-
-      {/* the butterflies from the envelope, living on over the site */}
-      <ButterflyGarden />
+      {/* ── Cover ── */}
+      {stage !== "open" && <IntroScene stage={stage} guest={guest} onOpen={open} onContinue={proceed} />}
 
       {/* ── Nav ── */}
       <header className={`nav ${solid ? "solid" : ""} ${menu ? "menu-open" : ""}`}>
@@ -165,17 +162,22 @@ export default function Opening() {
           {rsvpOn && <a href="#rsvp" className="nav-rsvp" onClick={() => setMenu(false)}>RSVP</a>}
           <button className={`burger ${menu ? "open" : ""}`} onClick={() => setMenu((m) => !m)} aria-label="Menu" aria-expanded={menu}>
             <span /><span /><span />
+            <svg className="burger-ring" viewBox="0 0 40 40" aria-hidden><circle cx="20" cy="20" r="18.5" /></svg>
           </button>
         </div>
+        {/* how far down the page you are: a thin gold line along the bottom of the bar */}
+        <span className="nav-progress" aria-hidden />
       </header>
 
       <nav className={`menu ${menu ? "open" : ""}`} aria-hidden={!menu}>
-        <div className="menu-photo">
-          <img src={wedding.photos.slots.hero.d ?? wedding.photos.slots.hero.m} alt="" />
-          <div className="menu-photo-cap">
-            <Monogram />
-            <span>{wedding.dateLabel}</span>
-          </div>
+        {/* the sheet's flourishes: butterflies rising, a few gold motes */}
+        <div className="menu-flora" aria-hidden>
+          {MENU_FLIGHT.map((style, i) => (
+            <span key={i} className="mfly" data-mode="fly" style={style}><Butterfly tone={i % 2 ? "gold" : "sage"} /></span>
+          ))}
+          {Array.from({ length: 14 }, (_, i) => (
+            <i key={i} className="mmote" style={{ left: `${(6 + ((i * 37) % 88)).toFixed(0)}%`, animationDelay: `${(0.2 + (i % 7) * 0.22).toFixed(2)}s`, "--mh": `${40 + ((i * 53) % 45)}vh` } as CSSProperties} />
+          ))}
         </div>
         <div className="menu-panel">
           <p className="menu-eyebrow">The Wedding of {wedding.groom} &amp; {wedding.bride}</p>
@@ -190,8 +192,9 @@ export default function Opening() {
             ))}
           </ol>
           <div className="menu-foot">
+            <Monogram />
+            <span>{weekday}, {wedding.dateLabel}{wedding.ceremony.time ? ` · ${wedding.ceremony.time}` : ""}</span>
             <span>{wedding.ceremony.name}</span>
-            <span>{weekday}, {wedding.dateLabel} · {wedding.ceremony.time}</span>
           </div>
         </div>
       </nav>

@@ -1,26 +1,31 @@
 "use client";
 import { useWedding } from "./WeddingProvider";
 import Monogram from "./Monogram";
-import SectionDeco from "./SectionDeco";
+import { Divider } from "./Icons";
+import { weekdayOf } from "@/lib/date";
 
-/** "With Grateful Hearts": a framed card with the monogram, the couple's full names, a flourish and the message. */
+/** The formal invitation, set like a printed card: the full names stacked, the message, the date and both venues. */
 export default function Invitation() {
   const wedding = useWedding();
+  const { ceremony, reception } = wedding;
+  const same = ceremony.name.trim() === reception.name.trim();
   return (
-    <section id="invitation" className="invite center has-deco">
-      <SectionDeco spots={["tr", "bl"]} frame={false} />
-      <div className="invite-card narrow reveal">
-        <span className="invite-mono" aria-hidden><Monogram /></span>
-        <p className="eyebrow">With Grateful Hearts</p>
-        <p className="invite-names">{wedding.groomFull} <span className="amp">&amp;</span> {wedding.brideFull}</p>
-        <span className="invite-orn" aria-hidden>
-          <svg viewBox="0 0 160 14" fill="none" stroke="currentColor" strokeWidth=".8" strokeLinecap="round">
-            <path d="M8 7 H64 M96 7 H152" />
-            <path d="M80 2.5 L84.5 7 L80 11.5 L75.5 7 Z" fill="currentColor" fillOpacity=".25" />
-            <path d="M73 7 q -5 -5 -10 -2.5 q 4 3.5 10 2.5 Z M87 7 q 5 -5 10 -2.5 q -4 3.5 -10 2.5 Z" fill="currentColor" fillOpacity=".2" />
-          </svg>
-        </span>
+    <section id="invitation" className="section invite bg-sage">
+      <div className="invite-card reveal reveal-zoom">
+        <Monogram className="invite-mono" />
+        <p className="label">With grateful hearts</p>
+        <p className="invite-names">
+          <span>{wedding.groomFull || wedding.groom}</span>
+          <em>&amp;</em>
+          <span>{wedding.brideFull || wedding.bride}</span>
+        </p>
+        <Divider />
         <p className="invite-text">{wedding.invitation}</p>
+        <p className="label invite-when">{weekdayOf(wedding)} · {wedding.dateLabel}{ceremony.time ? ` · ${ceremony.time}` : ""}</p>
+        <dl className="invite-where">
+          {ceremony.name && <div><dt className="label">{same ? `${ceremony.label} & ${reception.label}` : ceremony.label}</dt><dd>{ceremony.name}</dd></div>}
+          {!same && reception.name && <div><dt className="label">{reception.label}</dt><dd>{reception.name}</dd></div>}
+        </dl>
       </div>
     </section>
   );

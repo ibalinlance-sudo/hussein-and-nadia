@@ -3,12 +3,12 @@
    "Fonts & Colors"), so this page always matches the invitation. The tints below are the default
    palette; browsers with color-mix() derive them from the live theme instead. */
 .ft {
-  --ft-line: rgba(154, 69, 45, .2);
-  --ft-line-strong: rgba(154, 69, 45, .45);
-  --ft-ring: rgba(154, 69, 45, .12);
-  --ft-glow: #b5694a;
-  --ft-on-dark: #f5ebdd;
-  --ft-on-dark-soft: rgba(245, 235, 221, .78);
+  --ft-line: rgba(74, 85, 67, .2);
+  --ft-line-strong: rgba(74, 85, 67, .45);
+  --ft-ring: rgba(74, 85, 67, .12);
+  --ft-glow: #6f7f62;
+  --ft-on-dark: #faf7f0;
+  --ft-on-dark-soft: rgba(250, 247, 240, .78);
   min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px;
   font-family: var(--font-body); color: var(--ink);
   background:

@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
 import { useWedding } from "./WeddingProvider";
-import Photo from "./Photo";
-import { IconChevron } from "./Icons";
-import SectionDeco from "./SectionDeco";
+import { IconChevron, Divider } from "./Icons";
+import Corners from "./Corners";
+import { Butterflies } from "./Butterflies";
+import Bubbles from "./Bubbles";
 
 // Bold every "Semi formal / Formal" (any case/spacing) so the attire stands out.
 function highlightAttire(text: string) {
@@ -20,23 +21,21 @@ export default function DressCode() {
   const showMotif = dc.showMotif !== false && wedding.motif.length > 0;
 
   return (
-    <section id="dress-code" className="sec-cream">
-      <div className="dress-hero">
-        <div className="bg-photo"><Photo name="dresscode" alt="" /></div>
-        <div className="shade" />
-        <div className="inner reveal">
-          <p className="eyebrow">Dress Code</p>
+    <section id="dress-code" className="section dress bg-mist">
+      <Bubbles seed={3} />
+      <Corners at={["br"]} size="md" />
+      <Butterflies seed={5} spots={[[8, 20], [88, 58]]} />
+      <div className="container">
+        <header className="sec-head reveal">
+          <p className="label">Dress Code</p>
           <h2 className="title">What to <em>Wear</em></h2>
-          <div className="rule" />
+          <Divider />
           {dc.subtitle && <p className="dress-sub">{dc.subtitle}</p>}
-        </div>
-      </div>
-      <div className="section dress-body has-deco" style={{ paddingTop: 30 }}>
-        <SectionDeco spots={["bl", "br"]} frame={false} />
+        </header>
         {dc.showGuide !== false && dc.guideImage && (
-          <figure className="dress-guide reveal d1">
-            <img src={dc.guideImage} alt="Guest attire guide in the wedding colors" loading="lazy" decoding="async" />
-            <figcaption>Attire Inspiration</figcaption>
+          <figure className="dress-guide reveal reveal-zoom d1">
+            <span className="dress-arch" aria-hidden />
+            <img src={dc.guideImage} alt="Guest attire guide: a sage green suit for gentlemen and a champagne gown for ladies" width={946} height={1000} loading="lazy" decoding="async" />
           </figure>
         )}
         <div className="narrow">

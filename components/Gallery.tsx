@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWedding } from "./WeddingProvider";
 import { IconCopy } from "./Icons";
 import { useToast, copyText } from "./useToast";
-import SectionDeco from "./SectionDeco";
 
 // photos never shown in "Our Story in Frames", even if they are in the gallery list
 const HIDDEN = new Set([
@@ -35,8 +34,7 @@ export default function Gallery() {
   }, [idx, go]);
 
   return (
-    <section id="gallery" className="section sec-ivory has-deco">
-      <SectionDeco spots={["tl", "br"]} />
+    <section id="gallery" className="section">
       <div className="container">
         <header className="sec-head reveal">
           <p className="eyebrow">Moments</p>

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getContent } from "@/lib/content";
 
-// "Add to Home Screen": the couple's name and the BH monogram icon, in the site’s ivory cream and terracotta.
+// "Add to Home Screen": the couple's name and their monogram icon, in the site's ivory and sage.
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const w = await getContent();
   const couple = `${w.groom} & ${w.bride}`;
@@ -11,8 +11,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     description: w.meta.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#f5ebdd",
-    theme_color: "#9a452d",
+    background_color: "#faf7f0",
+    theme_color: "#4a5543",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },

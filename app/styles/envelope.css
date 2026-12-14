@@ -1,0 +1,247 @@
+/* ─── Cover: the sealed envelope (components/IntroScene.tsx) ───
+   Plain ivory paper with champagne hairline folds and a sage wax seal stamped with the initials.
+   Stages on .cover (timings match open() / proceed() in components/Opening.tsx):
+   is-closed → is-opening (seal lifts, flap folds back, 1s) → is-rising (long card drawn out, 1.7s)
+   → is-ready (waits for "View Invitation") → is-leaving (the card's words fade, the envelope sinks away, the blank card
+   settles and dissolves, then the backdrop fades into the hero, 1.9s).
+   Card geometry, in envelope heights (H): top 0.04H, height 1.95H, drawn out by 1.42H (its foot stays in the pocket). */
+
+.cover {
+  --env-paper: color-mix(in srgb, var(--paper) 80%, #fff);
+  --env-side: color-mix(in srgb, var(--ivory) 82%, var(--gold-soft));
+  --env-in: color-mix(in srgb, var(--gold-soft) 42%, var(--ivory));
+  --env-ease: cubic-bezier(0.45, 0, 0.2, 1);
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center; padding: 18px; overflow: hidden;
+  /* the couple's leaf backdrop (public/images/details/background.png, served as .webp), softened in the middle
+     so the envelope and the words sit on calm paper */
+  background:
+    radial-gradient(ellipse 58% 46% at 50% 50%, color-mix(in srgb, var(--ivory) 70%, transparent) 0%, transparent 100%),
+    url("/images/details/background.webp") center / cover no-repeat,
+    var(--ivory);
+  transition: opacity 0.9s var(--ease) 0.9s, visibility 0s linear 1.8s;
+}
+.cover.is-leaving { opacity: 0; visibility: hidden; }
+
+.cover-scene { display: flex; flex-direction: column; align-items: center; gap: clamp(22px, 4.5vh, 40px); width: 100%; text-align: center; }
+/* backwards, not both: a held animation would override the opening transitions */
+.cover-scene > * { animation: rise 1.2s var(--ease) backwards; }
+.cover-scene > .env { animation-delay: 0.15s; }
+.cover-scene > .cover-foot { animation-delay: 0.35s; }
+
+/* words above and below the envelope step aside as it opens */
+.cover-head, .cover-foot { transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); }
+.cover:not(.is-closed) .cover-foot { opacity: 0; transform: translateY(10px); pointer-events: none; }
+.cover:not(.is-closed) .cover-head { opacity: 0; transform: translateY(-10px); }
+
+.cover-dear { font-family: var(--font-display); font-style: italic; font-size: 22px; color: var(--wine); margin-bottom: 10px; }
+.cover-eyebrow { margin-bottom: 12px; padding-left: 0.34em; }
+.cover-names {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 0.28em;
+  font-family: var(--font-display); font-weight: 300; font-size: clamp(38px, 10.5vw, 58px); line-height: 1.05; color: var(--brown);
+}
+.cover-names em { font-style: italic; font-size: 0.62em; color: var(--gold); }
+.cover-date { color: var(--brown); padding-left: 0.34em; }
+.cover-name-img { display: block; width: min(560px, 90vw); height: auto; margin: 0 auto; }
+.cover-btn { margin-top: 18px; }
+.cover-count { min-height: 1.6em; margin-top: 12px; font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); }
+
+/* ─── The envelope ─── */
+.env {
+  position: relative; container-type: inline-size;
+  width: min(440px, 86vw, calc((100svh - 160px) * 0.62)); min-width: 240px; aspect-ratio: 3 / 2;
+  perspective: 1600px;
+  transition: transform 1.7s var(--env-ease);
+}
+/* with the card out, the envelope drops so card + envelope sit in the middle of the screen */
+.cover.is-rising .env, .cover.is-ready .env, .cover.is-leaving .env { transform: translateY(69%); }
+
+.env-paper { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.env-paper path, .env-paper rect { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.env-back { z-index: 1; }
+.env-back rect { fill: var(--env-in); }
+/* the leaf-paper liner inside the envelope and its flap */
+.env-paper .env-liner { stroke: color-mix(in srgb, var(--gold) 45%, transparent); }
+.env-front { z-index: 3; pointer-events: none; filter: drop-shadow(0 22px 24px rgba(52, 58, 46, 0.14)); }
+.env-side { fill: var(--env-side); }
+.env-bottom { fill: var(--env-paper); }
+
+/* the flap folds back on its top edge; its inside face shows once it has turned */
+.env-flap {
+  position: absolute; top: 0; left: 0; right: 0; height: 63%; z-index: 4;
+  transform-origin: 50% 0; transform-style: preserve-3d;
+  transition: transform 0.95s cubic-bezier(0.5, 0, 0.25, 1) 0.25s, z-index 0s linear 0.7s, opacity 0.8s var(--ease);
+}
+.cover:not(.is-closed) .env-flap { transform: rotateX(180deg); z-index: 1; }
+.env-flap-out, .env-flap-in { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.env-flap-out path { fill: var(--env-paper); }
+.env-flap-out { filter: drop-shadow(0 1.5px 1.5px rgba(52, 58, 46, 0.12)); }
+.env-flap-in { transform: rotateY(180deg); }
+.env-flap-in path { fill: var(--env-in); }
+
+/* leaving: the envelope sinks and fades, leaving the card on its own */
+.env-back, .env-front { transition: opacity 0.8s var(--ease), transform 1s var(--ease); }
+.cover.is-leaving .env-back, .cover.is-leaving .env-front { opacity: 0; transform: translateY(22%); }
+.cover.is-leaving .env-flap { opacity: 0; }
+
+/* the seal, pressed where the flap meets the pocket */
+.env-seal {
+  position: absolute; left: 50%; top: 59%; z-index: 5;
+  width: clamp(54px, 18cqw, 78px); aspect-ratio: 1; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer;
+  color: var(--ivory);
+  background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--wine) 70%, #fff) 0%, var(--wine) 38%, var(--brown) 100%);
+  box-shadow:
+    inset 0 0 0 4px color-mix(in srgb, var(--brown) 70%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--gold-soft) 60%, transparent),
+    0 4px 10px -2px rgba(40, 48, 36, 0.45), 0 1px 2px rgba(40, 48, 36, 0.3);
+  transform: translate(-50%, -50%);
+  transition: transform 0.5s var(--ease), opacity 0.45s var(--ease);
+}
+.env-seal:hover:not(:disabled) { transform: translate(-50%, -50%) scale(1.05); }
+.env-seal:focus-visible { outline: 1px solid var(--brown); outline-offset: 4px; }
+.env-seal:disabled { cursor: default; }
+.env-seal .env-seal-mono { font-size: clamp(17px, 5.6cqw, 24px); color: var(--ivory); opacity: 0.92; }
+.cover:not(.is-closed) .env-seal:not(.has-art) { opacity: 0; transform: translate(-50%, -64%) scale(1.12); }
+.cover:not(.is-closed) .env-seal { pointer-events: none; }
+
+/* the couple's seal artwork: two copies cut along a jagged crack, so it reads as one seal until it is tapped;
+   then it snaps in two, the halves tip apart and fall away out of sight */
+.env-seal.has-art { width: clamp(78px, 25cqw, 116px); top: 60%; border-radius: 0; background: none; box-shadow: none; }
+.env-seal-half {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(40, 48, 36, 0.32)) drop-shadow(0 1px 1px rgba(40, 48, 36, 0.25));
+  transform-origin: 50% 100%;
+}
+/* the left half reaches 0.6% past the crack so the closed seal shows no seam */
+.env-seal-l { clip-path: polygon(-10% -10%, 50.6% -10%, 50.6% 0, 48.6% 13%, 52.6% 26%, 47.6% 39%, 52.1% 52%, 48.1% 65%, 51.6% 78%, 48.6% 90%, 50.6% 100%, 50.6% 110%, -10% 110%); }
+.env-seal-r { clip-path: polygon(50% -10%, 110% -10%, 110% 110%, 50% 110%, 50% 100%, 48% 90%, 51% 78%, 47.5% 65%, 51.5% 52%, 47% 39%, 52% 26%, 48% 13%, 50% 0); }
+.cover:not(.is-closed) .env-seal-l { animation: sealBreakL 1.15s cubic-bezier(0.35, 0, 0.7, 1) forwards; }
+.cover:not(.is-closed) .env-seal-r { animation: sealBreakR 1.15s cubic-bezier(0.35, 0, 0.7, 1) forwards; }
+@keyframes sealBreakL {
+  0% { transform: none; opacity: 1; }
+  22% { transform: translate(-6%, 1%) rotate(-7deg); opacity: 1; }
+  100% { transform: translate(-46%, 85%) rotate(-34deg); opacity: 0; }
+}
+@keyframes sealBreakR {
+  0% { transform: none; opacity: 1; }
+  22% { transform: translate(6%, 2%) rotate(6deg); opacity: 1; }
+  100% { transform: translate(44%, 92%) rotate(30deg); opacity: 0; }
+}
+
+/* ─── Light ─── */
+/* motes drifting up behind everything, the whole time the envelope is up */
+.cover-motes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cover-scene { position: relative; z-index: 1; }
+.mote {
+  position: absolute; bottom: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fffbe8 0%, #f3d98f 34%, rgba(214, 176, 90, 0) 72%);
+  box-shadow: 0 0 calc(var(--s) * 2.2) calc(var(--s) * 0.5) rgba(222, 186, 105, 0.55), 0 0 calc(var(--s) * 5) rgba(240, 214, 150, 0.35);
+  animation: moteRise var(--d) linear var(--delay) infinite;
+}
+@keyframes moteRise {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+  12% { opacity: var(--o); }
+  50% { transform: translate(calc(var(--dx) * 0.6), -52vh) scale(1.1); opacity: calc(var(--o) * 0.55); }
+  65% { opacity: var(--o); }
+  88% { opacity: calc(var(--o) * 0.8); }
+  100% { transform: translate(var(--dx), -108vh) scale(0.8); opacity: 0; }
+}
+
+/* the burst where the seal was: a warm flash and sparkles thrown out in a ring */
+.env-burst { position: absolute; left: 50%; top: 60%; z-index: 6; width: 0; height: 0; pointer-events: none; }
+.env-flash {
+  position: absolute; left: 0; top: 0; width: 64cqw; aspect-ratio: 1; margin: -32cqw 0 0 -32cqw; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 250, 225, 1) 0%, rgba(246, 222, 150, 0.85) 26%, rgba(232, 200, 120, 0.35) 46%, rgba(230, 200, 130, 0) 70%);
+}
+.cover:not(.is-closed) .env-flash { animation: flash 1s var(--ease) both; }
+@keyframes flash { 0% { opacity: 0; transform: scale(0.3); } 18% { opacity: 1; } 100% { opacity: 0; transform: scale(1.7); } }
+.spark {
+  position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fffdf0 0%, #f0cf78 42%, rgba(214, 176, 90, 0) 76%);
+  box-shadow: 0 0 calc(var(--s) * 1.6) calc(var(--s) * 0.3) rgba(226, 188, 100, 0.7);
+}
+.spark-star {
+  border-radius: 0; box-shadow: none; background: linear-gradient(135deg, #fffaf0, #e9c46a);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+.cover:not(.is-closed) .spark { animation: spark 1.5s cubic-bezier(0.12, 0.75, 0.3, 1) var(--delay) both; }
+@keyframes spark {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0); }
+  12% { opacity: 1; }
+  70% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(90deg); }
+}
+/* glitter twinkling around the card while it waits */
+.env-glitter { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.glint {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fffdf0 0%, #f0cf78 42%, rgba(214, 176, 90, 0) 76%);
+  box-shadow: 0 0 calc(var(--s) * 1.6) calc(var(--s) * 0.3) rgba(226, 188, 100, 0.6);
+}
+.cover.is-ready .glint { animation: twinkle var(--d) ease-in-out var(--delay) infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0); } 45% { opacity: 1; transform: scale(1) rotate(45deg); } 60% { opacity: 0.9; } }
+.cover.is-leaving .env-glitter { opacity: 0; transition: opacity 0.4s; }
+@media (prefers-reduced-motion: reduce) { .cover-motes, .env-burst, .env-glitter { display: none; } }
+
+/* leaving: the broken seal goes down with the envelope */
+.cover.is-leaving .env-seal { opacity: 0; transform: translate(-50%, calc(-50% + 14.7cqw)); transition: opacity 0.8s var(--ease), transform 1s var(--ease); }
+
+/* ─── The long card inside ─── */
+/* clipped at the envelope's bottom edge, so its long foot never shows below the envelope */
+.env-card-wrap { position: absolute; inset: 0; z-index: 2; clip-path: inset(-600% -20% 0 -20%); pointer-events: none; }
+.env-card {
+  position: absolute; left: 5.5%; right: 5.5%; top: 4%; height: 195%; isolation: isolate;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.8cqw var(--paper), inset 0 0 0 calc(1.8cqw + 1px) color-mix(in srgb, var(--gold) 38%, transparent), 0 2px 6px rgba(52, 58, 46, 0.1), 0 18px 34px -22px rgba(52, 58, 46, 0.35);
+  transition: transform 1.7s var(--env-ease);
+}
+.cover.is-rising .env-card, .cover.is-ready .env-card { transform: translateY(-72.8%); }
+.cover.is-ready .env-card { pointer-events: auto; cursor: pointer; transition: transform 0.6s var(--ease); }
+.cover.is-ready .env-card:hover { transform: translateY(calc(-72.8% - 5px)); }
+/* leaving: the words leave the card first, then the blank card settles into the middle, grows a touch and dissolves,
+   so the hero rises onto clean paper (never two sets of names at once) */
+.cover.is-leaving .env-card { transform: translateY(-61.8%) scale(1.06); opacity: 0; transition: transform 1.6s var(--ease), opacity 0.9s var(--ease) 0.45s; }
+.env-card-in { transition: opacity 0.45s var(--ease); }
+.cover.is-leaving .env-card-in { opacity: 0; }
+
+.env-card-in { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 12cqw 6cqw 0; text-align: center; }
+/* small floral corners on the card's top corners */
+.env-card .corner { z-index: 0; width: 25cqw; }
+.env-card .corner-tl { top: -3px; left: -3px; }
+.env-card .corner-tr { top: -3px; right: -3px; }
+.env-card .env-card-mono { font-size: clamp(21px, 7cqw, 31px); color: var(--wine); margin-bottom: 3cqw; }
+.env-card-name-img { display: block; width: 80cqw; height: auto; margin: 2.8cqw 0 3.8cqw; }
+.env-card .env-card-eyebrow { font-size: clamp(9.5px, 2.75cqw, 12px); letter-spacing: 0.28em; padding-left: 0.28em; margin-bottom: 2.6cqw; }
+.env-card-invited { font-style: italic; font-size: clamp(15px, 4.4cqw, 19.5px); line-height: 1.4; color: var(--ink-soft); }
+.env-card-names {
+  display: flex; flex-direction: column; align-items: center; margin-top: 2.4cqw;
+  font-family: var(--font-display); font-weight: 300; font-size: clamp(30px, 9.6cqw, 44px); line-height: 1; color: var(--brown);
+}
+.env-card-names em { font-style: italic; font-size: 0.56em; color: var(--gold); margin: 0.12em 0 0.06em; }
+.env-card .env-card-divider { width: 32cqw; margin: 3.4cqw auto 3cqw; }
+.env-card .env-card-date { font-size: clamp(10px, 2.95cqw, 13px); letter-spacing: 0.26em; color: var(--brown); padding-left: 0.26em; }
+.env-card-venue { margin-top: 1.8cqw; font-family: var(--font-display); font-style: italic; font-size: clamp(17.5px, 5.1cqw, 22px); color: var(--ink-soft); }
+.env-card-reception { margin-top: 0.6cqw; font-size: clamp(13px, 3.7cqw, 16px); color: var(--muted); }
+.env-card-note { margin-top: 2cqw; font-size: clamp(13.5px, 3.9cqw, 16.5px); color: var(--ink-soft); }
+.env-card-closing { margin-top: 3.4cqw; max-width: 72cqw; font-family: var(--font-display); font-style: italic; font-size: clamp(16.5px, 4.7cqw, 21px); line-height: 1.35; color: var(--wine); }
+.env-card .env-card-tag { margin-top: 2cqw; font-size: clamp(9.5px, 2.7cqw, 12px); color: var(--gold); }
+
+/* ─── "View Invitation", under the envelope once the card is out ─── */
+.env-next {
+  position: absolute; top: calc(100% + clamp(18px, 3.4vh, 30px)); left: 0; right: 0; z-index: 6;
+  display: flex; justify-content: center;
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity 0.6s var(--ease), transform 0.8s var(--ease);
+}
+.cover.is-ready .env-next { opacity: 1; transform: none; pointer-events: auto; }
+.cover.is-leaving .env-next { transition-duration: 0.3s; }
+.env-next-btn { white-space: nowrap; }
+
+@media (max-height: 640px) {
+  .cover-scene { gap: 16px; }
+  .cover-names { font-size: 34px; }
+  .cover-btn { margin-top: 10px; }
+}

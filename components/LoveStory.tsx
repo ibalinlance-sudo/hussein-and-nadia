@@ -1,13 +1,24 @@
 "use client";
-// Love story: a timeline of chapters (when · title · text · photo), edited in the dashboard's Love Story tab.
-// Scroll animation: each chapter card swings in from its own side (left, then right…) every time it scrolls
-// into view. Only the card moves; its photo and words stay still inside it.
+// Love story: a timeline of chapters (when · title · text · optional photo), edited in the dashboard's Love Story tab.
+// A fine line runs down the middle (down the left on phones) with a leaf at each chapter; the chapter cards sit on
+// alternating sides and swing in from their own side each time they scroll into view. The line ends in the monogram.
+// Styles: app/styles/decor.css ("Love story")
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useWedding } from "./WeddingProvider";
 import { photoSide } from "@/lib/wedding";
-import SectionDeco from "./SectionDeco";
-import Bubbles from "./Bubbles";
+import Corners from "./Corners";
+import { Butterflies } from "./Butterflies";
+import Monogram from "./Monogram";
+import { Divider } from "./Icons";
+
+const Leaf = () => (
+  <svg viewBox="0 0 24 24" aria-hidden>
+    <path d="M12 21C12 14 15 7 21 3C21 11 18 17 12 21Z" />
+    <path d="M12 21C12 15 8.5 9.5 3 7C3.5 14 7 19 12 21Z" />
+    <path d="M12 21C13.5 15 16.5 9.5 20.5 4M12 21C11 16 8 11.5 4 8" fill="none" />
+  </svg>
+);
 
 export default function LoveStory() {
   const { loveStory } = useWedding();
@@ -26,9 +37,9 @@ export default function LoveStory() {
     }
     // reveal when a card comes on screen; reset once it is fully off screen, so it plays again next time
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.intersectionRatio >= 0.08) e.target.classList.add("seen");
+      if (e.intersectionRatio >= 0.12) e.target.classList.add("seen");
       else if (!e.isIntersecting) e.target.classList.remove("seen");
-    }), { threshold: [0, 0.08] });
+    }), { threshold: [0, 0.12] });
 
     // wait until the envelope intro is gone, so no card plays its reveal behind it
     let mo: MutationObserver | undefined;
@@ -45,43 +56,40 @@ export default function LoveStory() {
   if (!chapters.length) return null;
 
   return (
-    <section id="love-story" className="section sec-cream grain story has-deco">
-      <SectionDeco spots={["tr", "bl", "ml"]} />
-      <Bubbles variant="scatter" />
+    <section id="love-story" className="section story bg-leaf">
+      <Corners at={["tr", "bl"]} size="lg" />
+      <Butterflies seed={2} spots={[[6, 18], [92, 46], [5, 72]]} />
       <div className="container">
         <header className="sec-head reveal">
-          <p className="eyebrow">{loveStory.eyebrow}</p>
+          <p className="label">{loveStory.eyebrow}</p>
           <h2 className="title">{loveStory.title}</h2>
-          <div className="rule" />
-          {loveStory.intro && <p className="lead story-intro">{loveStory.intro}</p>}
+          <Divider />
+          {loveStory.intro && <blockquote className="story-quote">{loveStory.intro}</blockquote>}
         </header>
 
         <ol ref={line} className="story-line">
           {chapters.map((c, i) => (
-            <li key={i} className="story-slot">
-             <div className={`story-item ${photoSide(c, i) === "right" ? "flip" : ""}`}>
-              {c.image && (
-                <figure className="story-photo">
-                  <span className="story-shot">
-                    {/* Library photos are 2000×3000 originals but show at ≤340px: serve a resized copy so it
-                        downloads and decodes fast. Fetch early (eager, low priority) so it is ready before the card
-                        swings in. Uploaded/remote photos pass through untouched. */}
-                    {/* the whole photo at its own shape (portrait or landscape), never cropped */}
-                    <Image src={c.image} alt={c.title} width={0} height={0} sizes="(max-width: 759px) 46vw, 340px" quality={78}
+            <li key={i} className={`story-slot ${i % 2 ? "side-right" : "side-left"}`}>
+              <span className="story-node" aria-hidden><Leaf /></span>
+              <div className={`story-card ${c.image ? "has-photo" : ""} ${photoSide(c, i) === "right" ? "flip" : ""}`}>
+                {c.image && (
+                  <figure className="story-photo">
+                    {/* the whole photo at its own shape, never cropped; a resized copy for library photos */}
+                    <Image src={c.image} alt={c.title} width={0} height={0} sizes="(max-width: 759px) 80vw, 380px" quality={78}
                       style={{ width: "100%", height: "auto" }}
                       loading="eager" fetchPriority="low" unoptimized={!c.image.startsWith("/")} />
-                  </span>
-                </figure>
-              )}
-              <div className="story-text">
-                {c.when && <p className="story-when">{c.when}</p>}
-                {c.title && <h3 className="story-title">{c.title}</h3>}
-                {c.text && <p className="story-body">{c.text}</p>}
+                  </figure>
+                )}
+                <div className="story-text">
+                  {c.when && <p className="story-when">{c.when}</p>}
+                  {c.title && <h3 className="story-title">{c.title}</h3>}
+                  {c.text && <p className="story-body">{c.text}</p>}
+                </div>
               </div>
-             </div>
             </li>
           ))}
         </ol>
+        <div className="story-end reveal" aria-hidden><Monogram /></div>
       </div>
     </section>
   );

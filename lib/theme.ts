@@ -19,7 +19,7 @@ export const FONT_ROLES: { key: FontRole; label: string; hint: string; fallback:
 ];
 
 /** The site's original fonts (loaded by next/font in app/layout.tsx); "" in the theme means "keep this one". */
-export const DEFAULT_FONT_NAME: Record<FontRole, string> = { display: "Playfair Display", body: "EB Garamond", script: "Pinyon Script" };
+export const DEFAULT_FONT_NAME: Record<FontRole, string> = { display: "Cormorant Garamond", body: "EB Garamond", script: "Pinyon Script" };
 
 type Preset = { id: string; name: string; file: string; kind: "script" | "serif" | "sans"; weight?: string; personal?: boolean };
 // Files live in /public/fonts. `personal`: demo / personal-use licence — fine for a private wedding site, not for commercial use.
@@ -52,18 +52,18 @@ export const googleCssUrl = (names: string[], full = true) =>
   `https://fonts.googleapis.com/css2?${names.map((n) => `family=${n.replace(/ /g, "+")}${full ? ":ital,wght@0,400;0,600;1,400" : ""}`).join("&")}&display=swap`;
 
 export const COLOR_VARS: { key: string; label: string; hint: string; def: string }[] = [
-  { key: "brown", label: "Main dark color", hint: "Headings, buttons, footer and dark panels", def: "#9a452d" },
-  { key: "wine", label: "Ink accent", hint: "Script titles and letter ink", def: "#9a452d" },
-  { key: "olive-dark", label: "Deep accent", hint: "Buttons, borders and the envelope shade", def: "#b65f3d" },
-  { key: "olive", label: "Accent", hint: "Envelope and decorative lines", def: "#d9bfa3" },
-  { key: "gold", label: "Highlight", hint: "Small ornaments and dividers", def: "#a77b54" },
-  { key: "gold-soft", label: "Soft highlight", hint: "Gold accents and countdown text", def: "#d9bfa3" },
-  { key: "blush-soft", label: "Soft cream", hint: "Soft cream backgrounds", def: "#f5ebdd" },
-  { key: "ivory", label: "Page background", hint: "The main background of the site", def: "#f5ebdd" },
-  { key: "cream", label: "Light background", hint: "Cards and alternate sections", def: "#efe1cd" },
-  { key: "ink", label: "Text", hint: "Main text color", def: "#4e2f22" },
-  { key: "ink-soft", label: "Soft text", hint: "Secondary text", def: "#70432f" },
-  { key: "muted", label: "Muted text", hint: "Small captions and notes", def: "#94755c" },
+  { key: "brown", label: "Main dark color", hint: "Headings, buttons, footer and dark panels", def: "#4a5543" },
+  { key: "wine", label: "Ink accent", hint: "Italic accents, the ampersand and letter ink", def: "#6f7f62" },
+  { key: "olive-dark", label: "Deep accent", hint: "Buttons and borders", def: "#7f8f71" },
+  { key: "olive", label: "Accent", hint: "Hairlines and decorative sprigs", def: "#c9d1bd" },
+  { key: "gold", label: "Highlight", hint: "Small ornaments and dividers", def: "#b9a37a" },
+  { key: "gold-soft", label: "Soft highlight", hint: "Champagne lines and countdown details", def: "#e6d5b5" },
+  { key: "blush-soft", label: "Soft cream", hint: "Soft cream backgrounds", def: "#f3eee2" },
+  { key: "ivory", label: "Page background", hint: "The main background of the site", def: "#faf7f0" },
+  { key: "cream", label: "Light background", hint: "Cards and alternate sections", def: "#f3eee2" },
+  { key: "ink", label: "Text", hint: "Main text color", def: "#3c4036" },
+  { key: "ink-soft", label: "Soft text", hint: "Secondary text", def: "#5e6357" },
+  { key: "muted", label: "Muted text", hint: "Small captions and notes", def: "#8b8f82" },
 ];
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -135,7 +135,7 @@ export const SIZE_PARTS: { key: string; label: string; anchor: string }[] = [
 // What counts as each kind of text. Text is any paragraph / list item / quote that isn't a heading or subheading
 // (and not inside another one, so sizes never multiply twice).
 const H_SEL = "h1,h2,.title,.sd-title,.invite-names,.footer-names";
-const S_SEL = "h3,h4,.eyebrow,[class*='eyebrow'],.sd-sub,.rsvp-script,.gifts-script,.hero-date,.footer-date,.story-when";
+const S_SEL = "h3,h4,.label,.eyebrow,[class*='eyebrow'],.sd-sub,.rsvp-script,.gifts-script,.hero-date,.footer-date,.story-when";
 const ROLE_SEL: Record<SizeRole, string> = {
   h: `:is(${H_SEL})`,
   s: `:is(${S_SEL}):not(:is(${H_SEL}))`,

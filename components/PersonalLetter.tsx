@@ -5,7 +5,7 @@ import { slotOf, statusOf, type Group } from "@/lib/entourage";
 import { useWedding } from "./WeddingProvider";
 import Monogram from "./Monogram";
 import LetterMessage from "./LetterMessage";
-import SectionDeco from "./SectionDeco";
+import { Divider } from "./Icons";
 
 type NoteKey = keyof Wedding["letter"]["notes"];
 const NOTE_FOR: Record<Group, NoteKey> = {
@@ -58,10 +58,10 @@ export default function PersonalLetter() {
   };
 
   return (
-    <section id="letter" className="section sec-ivory grain has-deco">
-      <SectionDeco spots={["tl", "br"]} />
+    <section id="letter" className="section letter-sec">
       <article className="letter reveal in">
         <Monogram />
+        <Divider />
         <p className="letter-hello">Dear {nick},</p>
         {wedding.letter.lines.map((l, i) => <p key={i} className={i === 0 ? "letter-big" : ""}>{l}</p>)}
         {note && <p className="letter-note">{note}</p>}
@@ -89,7 +89,7 @@ export default function PersonalLetter() {
                 {msgSent
                   ? <p className="letter-sent">✓ Your message is on its way to {wedding.groom} &amp; {wedding.bride}.</p>
                   : <button className="btn btn-gold btn-sm" onClick={() => setMsgOpen(true)}>Leave a message for the couple</button>}
-                {showDress && slot && <a className="btn btn-outline btn-sm" href="#dresscode">See what to wear</a>}
+                {showDress && slot && <a className="btn btn-outline btn-sm" href="#dress-code">See what to wear</a>}
                 <button className="letter-change" disabled={busy} onClick={() => answer("declined")}>Can’t make it after all?</button>
               </div>
             )}

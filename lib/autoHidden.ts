@@ -12,6 +12,8 @@ export function autoHiddenSections(w: Wedding): Record<string, string> {
   if (!Object.values(siteEntourage(w.invites ?? [], w.customRoles)).some((l) => l.length)) out.entourage = "Not on the site — appears once someone with a role is Approved";
   if (!(w.accommodation?.hotels ?? []).some((h) => !h.hidden && h.name)) out.stay = "Not on the site — add a hotel in Where to Stay";
   if (!(w.explore?.spots ?? []).some((s) => !s.hidden && s.name)) out.explore = "Not on the site — add a place in Where to Stay";
+  if (!(w.gifts?.accounts ?? []).length) out.gifts = "Not on the site — add an account in Gifts";
+  if (!(w.reminders?.items ?? []).length) out.reminders = "Not on the site — add a note in Reminders";
   if (w.moments?.enabled === false) out.moments = "Not on the site — switched off in Snap & Share";
   return out;
 }

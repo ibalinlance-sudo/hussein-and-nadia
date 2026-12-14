@@ -4,7 +4,7 @@
 // and singles are centred. Only Approved people are shown.
 import { siteEntourage, customGroups, type Group as GroupKey } from "@/lib/entourage";
 import { useWedding } from "./WeddingProvider";
-import Photo from "./Photo";
+import { Divider } from "./Icons";
 
 type Col = { title?: string; names: string[] };
 
@@ -119,15 +119,13 @@ export default function Entourage() {
   const chunks = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 
   return (
-    <section id="entourage" className="sec-dark">
-      <div className="ent-hero">
-        <div className="bg-photo kenburns"><Photo name="entourage" alt="" /></div>
-        <div className="shade" />
-      </div>
-      <div className="section entourage">
+    <section id="entourage" className="section entourage">
+      <div>
         <div className="container ent-wrap">
           <header className="ent-head reveal">
-            <h2 className="ent-heading">The Entourage</h2>
+            <p className="label">With love &amp; gratitude</p>
+            <h2 className="title">The <em>Entourage</em></h2>
+            <Divider />
             {wedding.entourageFamilies && <p className="ent-families">{wedding.entourageFamilies}</p>}
           </header>
 
@@ -147,9 +145,6 @@ export default function Entourage() {
           {chunks(extra, 3).map((row, i) => <Trio key={`x${i}`} cols={row} />)}
           {crew.map((c) => <Crew key={c.title} title={c.title} people={c.people} />)}
         </div>
-      </div>
-      <div className="ent-foot" aria-hidden>
-        <img src="/images/entourage-footer.webp" alt="" width={2800} height={560} loading="lazy" decoding="async" />
       </div>
     </section>
   );

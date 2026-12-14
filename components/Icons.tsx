@@ -21,3 +21,30 @@ export const IconHeart = (p: { className?: string; size?: number }) => (
 );
 
 export const scheduleIcons = { clock: IconClock, church: IconChurch, glass: IconGlass, dinner: IconDinner };
+
+/* ── Minimalist ornaments (hairlines in sage / champagne; they take the surrounding colour) ── */
+
+/** A hairline with a pair of small leaves at its centre: the divider under section titles. */
+export const Divider = ({ className = "" }: { className?: string }) => (
+  <svg className={`divider ${className}`} viewBox="0 0 200 20" aria-hidden fill="none" stroke="currentColor" strokeWidth=".8" strokeLinecap="round">
+    <path d="M14 10H76M124 10H186" />
+    <path d="M99 10c-6-6.5-15-7-21-2c6 5.5 15 5 21 2Z M101 10c6-6.5 15-7 21-2c-6 5.5-15 5-21 2Z" fill="currentColor" fillOpacity=".14" />
+    <circle cx="100" cy="10" r="1.3" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+// leaves along the sprig's stem: [x, y, rotation, scale] — each leaf's base sits on the curve, alternating sides, smaller towards the tip
+const LEAVES: [number, number, number, number][] = [
+  [27.6, 46.2, -62, 0.94], [40.3, 55.7, 33, 0.91], [50.1, 40.7, -63, 0.87], [64.2, 48.6, 32, 0.84], [75.6, 33.9, -64, 0.8],
+  [90.8, 40.3, 31, 0.77], [103.8, 25.7, -65, 0.73], [118.4, 31.1, 30, 0.71], [131.0, 17.2, -67, 0.67], [144.4, 22.0, 29, 0.65],
+];
+/** A line-drawn eucalyptus sprig, for quiet corners. */
+export const Sprig = ({ className = "" }: { className?: string }) => (
+  <svg className={`sprig ${className}`} viewBox="0 0 160 64" aria-hidden fill="none" stroke="currentColor" strokeWidth=".8" strokeLinecap="round">
+    <path d="M6 58C40 50 92 36 154 14" />
+    {LEAVES.map(([x, y, r, s], i) => (
+      <ellipse key={i} cx={x} cy={y} rx={9 * s} ry={4.2 * s} transform={`rotate(${r} ${x} ${y})`} fill="currentColor" fillOpacity=".1" />
+    ))}
+    <ellipse cx="153" cy="14" rx="6" ry="3" transform="rotate(-20 153 14)" fill="currentColor" fillOpacity=".1" />
+  </svg>
+);

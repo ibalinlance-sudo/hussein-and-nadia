@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useWedding } from "./WeddingProvider";
 import { findInvite, type GuestEntry, type RsvpMode } from "@/lib/wedding";
-import Photo from "./Photo";
 import Monogram from "./Monogram";
-import { IconArrow } from "./Icons";
+import Corners from "./Corners";
+import { Butterflies } from "./Butterflies";
+import { IconArrow, Divider } from "./Icons";
 import { GuestFinder, GuestTicket, PaxPicker, initials } from "./RsvpFinder";
 import { useVisualViewport } from "./useVisualViewport";
 
@@ -33,20 +34,21 @@ export default function Rsvp() {
   }, [deadline]);
 
   return (
-    <section id="rsvp" className="rsvp">
-      <div className="bg-photo kenburns"><Photo name="rsvp" alt="" /></div>
-      <div className="shade" />
+    <section id="rsvp" className="section rsvp bg-leaf">
+      <Corners at={["tl", "tr"]} size="md" />
+      <Butterflies seed={3} spots={[[90, 30], [7, 62]]} />
       <div className="rsvp-panel reveal">
         <Monogram />
-        <p className="rsvp-script">Will you join us?</p>
-        <h2 className="rsvp-title">RSVP</h2>
+        <p className="label">Will you join us?</p>
+        <h2 className="title rsvp-title">Kindly <em>Reply</em></h2>
+        <Divider />
         <div className="rsvp-deadline">
           <span>Kindly reply by</span>
           <strong>{deadline}</strong>
           {daysLeft !== null && daysLeft >= 0 && <small>{daysLeft === 0 ? "Today is the last day" : `${daysLeft} day${daysLeft === 1 ? "" : "s"} left to respond`}</small>}
         </div>
         <p className="rsvp-text">{message}</p>
-        <button className="rsvp-btn" onClick={() => setOpen(true)}>
+        <button className="btn btn-solid rsvp-btn" onClick={() => setOpen(true)}>
           <span>Respond Now</span> <IconArrow />
         </button>
       </div>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { defaultWedding, findInvite, type Wedding } from "./wedding";
 import { weekdayOf } from "./date";
 
-// Link previews need absolute URLs. Set NEXT_PUBLIC_SITE_URL to the live address (e.g. https://chanandpia.com);
+// Link previews need absolute URLs. Set NEXT_PUBLIC_SITE_URL to the live address (e.g. https://husseinandnadia.com);
 // on Vercel the production domain is picked up automatically.
 export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
