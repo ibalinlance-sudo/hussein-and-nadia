@@ -6,9 +6,6 @@ import { menuSections } from "@/lib/sections";
 
 const SHORT: Record<string, string> = { "Ceremony & Reception": "Details", "Save the Date": "Save the Date" };
 
-const DEV = { name: "Lance Valle", url: "https://lance28-beep.github.io/portfolio-website/" };
-const STUDIO = { name: "Wedding Invitation Naga", url: "https://www.facebook.com/WeddingInvitationNaga/" };
-
 export default function Footer() {
   const wedding = useWedding();
   const year = new Date(wedding.dateISO).getFullYear();
@@ -32,11 +29,11 @@ export default function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p className="footer-love">Made with love · {year}</p>
-        <p className="footer-credit">
-          <span>Developed by <a href={DEV.url} target="_blank" rel="noopener noreferrer">{DEV.name}</a></span>
+        <p className="footer-thanks">Thank you for being part of our story</p>
+        <p className="footer-love">
+          <span>{wedding.groom} &amp; {wedding.bride}</span>
           <i aria-hidden />
-          <span>Want a website like this? <a href={STUDIO.url} target="_blank" rel="noopener noreferrer">{STUDIO.name}</a></span>
+          <span>{year}</span>
         </p>
       </div>
     </footer>
